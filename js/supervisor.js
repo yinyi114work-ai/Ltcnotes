@@ -201,7 +201,7 @@ function normalizeSupervisorCase(item){
     id: item.id || `case_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
     ...Object.fromEntries(Object.keys(SUPERVISOR_CARE_FIELDS).map(key=>[key,String(item[key]||'').trim()])),
     cms: /^[1-8]$/.test(String(item.cms||''))?String(item.cms):'',
-    identity: String(item.identity||'').trim(),
+    identity: ltcIdentityLabel(item.identity),
     handoverItems: Array.isArray(item.handoverItems)?item.handoverItems.filter(x=>x&&typeof x.label==='string').map(x=>({label:x.label,checked:!!x.checked,note:String(x.note||'').trim()})):[],
     name: String(item.name || '').trim(),
     startDate: item.startDate || '',
@@ -718,4 +718,12 @@ function initSupervisorTool(){
   $('supervisorTrackingNext')?.addEventListener('click',()=>{supervisorTrackingCursor.setMonth(supervisorTrackingCursor.getMonth()+1);renderSupervisorCases();});
   $('supervisorTrackingToday')?.addEventListener('click',()=>{supervisorTrackingCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderSupervisorCases();});
   switchSupervisorView('cases');
+}
+
+function ltcIdentityLabel(value) {
+  const label = String(value || '').trim();
+  if (['低收','低收戶','低收入戶','一類'].includes(label)) return '第一類';
+  if (['中低收','中低收戶','中低收入戶','二類'].includes(label)) return '第二類';
+  if (['一般戶','三類'].includes(label)) return '第三類';
+  return label;
 }
